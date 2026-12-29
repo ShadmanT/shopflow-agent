@@ -20,7 +20,7 @@ import json
 import os
 import re
 
-JUDGE_MODEL = "claude-sonnet-4-5"  # same family the agent uses; proven on this account
+JUDGE_MODEL = "claude-sonnet-5-6"
 DIMENSIONS = ("groundedness", "tone", "conciseness")
 
 JUDGE_SYSTEM = (
@@ -123,7 +123,7 @@ def judge_run(case, run, threshold: int = 4, model: str = JUDGE_MODEL) -> dict:
     try:
         resp = _get_client().messages.create(
             model=model,
-            max_tokens=600,
+            max_tokens=4096,
             system=JUDGE_SYSTEM,
             messages=[{"role": "user", "content": build_prompt(case, run)}],
         )
