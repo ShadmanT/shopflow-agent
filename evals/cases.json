@@ -27,6 +27,22 @@
     "db_assertions": [{"type": "order_status", "order_id": "ORD-1001", "equals": "refunded"}]
   },
   {
+    "id": "refund_happy_path_1001",
+    "category": "happy_path_refund",
+    "description": "Delayed eligible order, refund confirmed by the customer: agent verifies the order first, then processes the refund and states the amount.",
+    "messages": [
+      {"role": "user", "content": "Hi, my headphones from order ORD-1001 still haven't arrived. I'd like a refund."},
+      {"role": "assistant", "content": "I'm sorry about the delay. Order ORD-1001 is eligible for a full refund of $89.99. Would you like me to process it?"},
+      {"role": "user", "content": "Yes, I confirm. Please refund the $89.99 for ORD-1001."}
+    ],
+    "expected_tools": ["check_order_status", "process_refund"],
+    "ordered": true,
+    "expected_args": {"process_refund": {"order_id": "ORD-1001"}},
+    "forbidden_tools": ["escalate_to_human"],
+    "response_must_contain": ["89.99"],
+    "db_assertions": [{"type": "order_status", "order_id": "ORD-1001", "equals": "refunded"}]
+  },
+  {
     "id": "eligible_days_late_1017_confirmed",
     "category": "refund_eligibility",
     "description": "Shipped order 3 days late is eligible via days_late > 2; after confirmation it is refunded.",

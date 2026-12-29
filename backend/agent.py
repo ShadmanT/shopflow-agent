@@ -48,8 +48,8 @@ def run_agent(messages: list[dict]) -> dict:
 
     while True:
         response = client.messages.create(
-            model="claude-sonnet-4-5",
-            max_tokens=1024,
+            model="claude-sonnet-5-6",
+            max_tokens=4096,
             system=SYSTEM_PROMPT,
             tools=TOOL_DEFINITIONS,
             messages=loop_messages
@@ -112,14 +112,15 @@ def stream_agent(messages: list[dict]):
     while True:
         try:
             with client.messages.stream(
-                model="claude-sonnet-4-5",
-                max_tokens=1024,
+                model="claude-sonnet-5-6",
+                max_tokens=4096,
                 system=SYSTEM_PROMPT,
                 tools=TOOL_DEFINITIONS,
                 messages=loop_messages
             ) as stream:
                 full_response = stream.get_final_message()
         except Exception as e:
+            print(f"stream_agent error: {type(e).__name__}: {e}", flush=True)
             yield {"type": "error", "message": str(e)}
             return
 

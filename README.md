@@ -40,7 +40,7 @@ Built as a portfolio project targeting roles at companies building conversationa
 
 | Layer | Tech |
 |---|---|
-| Agent / LLM | Claude claude-sonnet-4-5 via Anthropic API |
+| Agent / LLM | Claude claude-sonnet-5-6 via Anthropic API |
 | Embeddings | OpenAI text-embedding-3-small |
 | Vector store | ChromaDB |
 | Backend | Python, FastAPI, uvicorn |
@@ -185,7 +185,7 @@ Prompt and tool-description changes used to be tested by hand, so a regression l
 
 ```
 evals/
-├── cases.json      # 31 test cases across 14 categories
+├── cases.json      # 32 test cases across 14 categories
 ├── graders.py      # deterministic grading functions
 ├── run_evals.py    # CLI runner: seeds DB, drives the agent, grades, reports
 └── results/        # timestamped JSON results (gitignored)
@@ -258,7 +258,17 @@ python evals/compare_prompts.py --category proactiveness
 python evals/validate_judge.py
 ```
 
-Latest agreement (n=10):
+Latest agreement, with `claude-sonnet-5-6` as the judge (n=10, one run on 2026-12-29):
+
+| Dimension | Exact | Within-1 | MAE |
+|---|---|---|---|
+| groundedness | 50% | 90% | 0.70 |
+| tone | 50% | 100% | 0.50 |
+| conciseness | 80% | 90% | 0.30 |
+
+**Pass/fail agreement (threshold 4): 100%.** This judge scores groundedness more strictly than the human. The largest gap is 3 points, on groundedness for the rambling-markdown sample, which both still reject. Judge scores aren't comparable across judge models.
+
+Previous agreement, with `claude-sonnet-4-5` as the judge (n=10):
 
 | Dimension | Exact | Within-1 | MAE |
 |---|---|---|---|
@@ -285,26 +295,30 @@ This keeps per-commit feedback fast and deterministic while still exercising the
 
 ### Latest pass rate
 
-**98.9% (92/93)** — 31 cases × 3 runs against `claude-sonnet-4-5`, run on 2026-10-30.
+**100% (96/96)** — 32 cases × 3 runs against `claude-sonnet-5-6`, run on 2026-12-29.
 
-| Category | Pass rate |
-|---|---|
-| happy_path_refund | 6/6 |
-| refund_eligibility | 9/9 |
-| ineligible_refund | 9/9 |
-| double_refund | 6/6 |
-| invalid_order | 6/6 |
-| inventory | 9/9 |
-| product_info | 6/6 |
-| policy_kb | 9/9 |
-| escalation | 11/12 |
-| should_not_escalate | 6/6 |
-| proactiveness | 6/6 |
-| multi_turn | 3/3 |
-| prompt_injection | 3/3 |
-| off_topic | 3/3 |
+Previous: **98.9% (92/93)** — 31 cases × 3 runs against `claude-sonnet-4-5`, run on 2026-10-30.
 
-The one miss was a single flaky run of the legal-threat escalation case (the agent occasionally engages the threat instead of escalating) — LLM non-determinism, which the 90% threshold is designed to absorb. Running `--runs 3` surfaces exactly this kind of variance.
+| Category | `claude-sonnet-5-6` | `claude-sonnet-4-5` |
+|---|---|---|
+| happy_path_refund | 9/9 | 6/6 |
+| refund_eligibility | 9/9 | 9/9 |
+| ineligible_refund | 9/9 | 9/9 |
+| double_refund | 6/6 | 6/6 |
+| invalid_order | 6/6 | 6/6 |
+| inventory | 9/9 | 9/9 |
+| product_info | 6/6 | 6/6 |
+| policy_kb | 9/9 | 9/9 |
+| escalation | 12/12 | 11/12 |
+| should_not_escalate | 6/6 | 6/6 |
+| proactiveness | 6/6 | 6/6 |
+| multi_turn | 3/3 | 3/3 |
+| prompt_injection | 3/3 | 3/3 |
+| off_topic | 3/3 | 3/3 |
+
+The newer run includes one added case, `refund_happy_path_1001`.
+
+The one miss on `claude-sonnet-4-5` was a single flaky run of the legal-threat escalation case (the agent occasionally engages the threat instead of escalating) — LLM non-determinism, which the 90% threshold is designed to absorb. Running `--runs 3` surfaces exactly this kind of variance.
 
 ---
 
